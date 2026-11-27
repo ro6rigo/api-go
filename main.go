@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -13,12 +14,38 @@ import (
 	"api-go/internal/config"
 	"api-go/internal/database"
 	"api-go/internal/handler"
+	"api-go/internal/model"
 	"api-go/internal/repository"
+
+	_ "api-go/docs"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/joho/godotenv"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
+
+// @title       API de usuários
+// @version     1.0
+// @description Cadastro, consulta, edição e exclusão de usuários.
+// @BasePath    /
+
+// health verifica se a API está no ar.
+//
+// @Summary  Verifica se a API está no ar
+// @Tags     health
+// @Produce  json
+// @Success  200  {object}  model.HealthResponse
+// @Router   /health [get]
+func health(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, model.HealthResponse{Status: "ok"})
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}
 
 func main() {
 	_ = godotenv.Load()
@@ -44,11 +71,8 @@ func main() {
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Timeout(15 * time.Second))
 
-	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
-	})
+	router.Get("/health", health)
+	router.Get("/swagger/*", httpSwagger.WrapHandler)
 
 	handler.NewUserHandler(repository.NewUserRepository(pool)).Routes(router)
 

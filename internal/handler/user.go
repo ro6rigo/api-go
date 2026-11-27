@@ -34,6 +34,19 @@ func (h *UserHandler) Routes(r chi.Router) {
 	r.Delete("/users/{id}", h.Delete)
 }
 
+// Create cadastra um usuário.
+//
+// @Summary      Cadastra um usuário
+// @Description  A senha é gravada como hash e não volta na resposta.
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        body  body      model.UserWrite  true  "Dados do usuário"
+// @Success      201   {object}  model.User
+// @Failure      400   {object}  model.ErrorResponse
+// @Failure      409   {object}  model.ErrorResponse
+// @Failure      500   {object}  model.ErrorResponse
+// @Router       /users [post]
 func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	body, err := decodeObject(r)
 	if err != nil {
@@ -120,6 +133,14 @@ func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, user)
 }
 
+// List lista os usuários.
+//
+// @Summary  Lista os usuários
+// @Tags     users
+// @Produce  json
+// @Success  200  {array}   model.User
+// @Failure  500  {object}  model.ErrorResponse
+// @Router   /users [get]
 func (h *UserHandler) List(w http.ResponseWriter, r *http.Request) {
 	users, err := h.repo.List(r.Context())
 	if err != nil {
@@ -129,6 +150,17 @@ func (h *UserHandler) List(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, users)
 }
 
+// Get consulta um usuário pelo id.
+//
+// @Summary      Consulta um usuário
+// @Tags         users
+// @Produce      json
+// @Param        id   path      string  true  "ID do usuário"
+// @Success      200  {object}  model.User
+// @Failure      400  {object}  model.ErrorResponse
+// @Failure      404  {object}  model.ErrorResponse
+// @Failure      500  {object}  model.ErrorResponse
+// @Router       /users/{id} [get]
 func (h *UserHandler) Get(w http.ResponseWriter, r *http.Request) {
 	id, ok := userID(w, r)
 	if !ok {
@@ -143,6 +175,21 @@ func (h *UserHandler) Get(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, user)
 }
 
+// Update edita os campos enviados de um usuário.
+//
+// @Summary      Edita um usuário
+// @Description  Só os campos enviados são alterados. A senha só muda quando password vem no corpo.
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        id    path      string          true  "ID do usuário"
+// @Param        body  body      model.UserPatch true  "Campos a alterar"
+// @Success      200   {object}  model.User
+// @Failure      400   {object}  model.ErrorResponse
+// @Failure      404   {object}  model.ErrorResponse
+// @Failure      409   {object}  model.ErrorResponse
+// @Failure      500   {object}  model.ErrorResponse
+// @Router       /users/{id} [put]
 func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 	id, ok := userID(w, r)
 	if !ok {
@@ -250,6 +297,17 @@ func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, user)
 }
 
+// Delete exclui um usuário.
+//
+// @Summary      Exclui um usuário
+// @Description  Também remove os palpites ligados a esse usuário.
+// @Tags         users
+// @Param        id   path  string  true  "ID do usuário"
+// @Success      204  "Usuário excluído"
+// @Failure      400  {object}  model.ErrorResponse
+// @Failure      404  {object}  model.ErrorResponse
+// @Failure      500  {object}  model.ErrorResponse
+// @Router       /users/{id} [delete]
 func (h *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, ok := userID(w, r)
 	if !ok {
